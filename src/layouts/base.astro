@@ -1,0 +1,247 @@
+---
+// 获取 Markdown 文件的 frontmatter 数据
+const { title, date, edit } = Astro.props.frontmatter || Astro.props;
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title} | NorthZeroD</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;700&display=swap"
+      rel="stylesheet"
+    />
+    <style is:global>
+      /* 使用 is:global 确保样式能穿透应用到 Markdown 内容上 */
+      body {
+        background-color: #121212;
+        color: #d1d1d1;
+        font-family:
+          "Inter", "Noto Sans Simplified Chinese", system-ui, sans-serif;
+        line-height: 1.8;
+        margin: 0;
+        display: flex;
+        justify-content: center;
+      }
+
+      article {
+        max-width: 680px;
+        padding: 40px 20px;
+        width: 100%;
+      }
+
+      h1 {
+        color: #ffffff;
+        font-size: 2rem;
+        margin-bottom: 0.5rem;
+        letter-spacing: -0.02em;
+      }
+
+      /* 锚点标题样式 */
+      h2 {
+        position: relative;
+        cursor: pointer;
+        color: #ffffff;
+        margin-top: 2.5rem;
+      }
+
+      h2::before {
+        content: "#";
+        position: absolute;
+        left: -25px;
+        color: #5e5e5e;
+        opacity: 0;
+        transition: all 0.2s ease;
+      }
+
+      h2:hover::before {
+        opacity: 1;
+        color: #ffffff;
+      }
+
+      h3 {
+        position: relative;
+        cursor: pointer;
+        color: #ffffff;
+        margin-top: 2.5rem;
+      }
+
+      h3::before {
+        content: "#";
+        position: absolute;
+        left: -25px;
+        color: #5e5e5e;
+        opacity: 0;
+        transition: all 0.2s ease;
+      }
+
+      h3:hover::before {
+        opacity: 1;
+        color: #ffffff;
+      }
+
+      .meta {
+        color: #666;
+        font-size: 0.9rem;
+        margin-bottom: 2rem;
+      }
+
+      p {
+        margin-bottom: 1.5rem;
+      }
+
+      /* 1. 全局链接基础样式（可选，作为兜底） */
+      a {
+        color: #ffffff;
+        text-decoration: none; /* 彻底禁用原生下划线 */
+
+        /* 用透明的底边框占位，防止悬停时页面发生跳动 */
+        border-bottom: 1px solid transparent;
+
+        /* 仅针对颜色和边框颜色进行平滑过渡 */
+        transition:
+          color 0.2s ease,
+          border-color 0.2s ease;
+      }
+
+      /* 2. 专门针对正文内容中的链接 (main 标签内) */
+      main a {
+        color: #ffffff; /* 这里改为你喜欢的正文链接颜色，例如紫色 */
+      }
+
+      main a:hover {
+        color: #ffffff;
+        border-bottom: 1px solid #ffffff; /* 悬停时变为实线 */
+      }
+
+      /* 3. 专门针对页脚中的链接 (footer 标签内) */
+      footer a {
+        color: #5e5e5e; /* 保持你原来的深灰色 */
+      }
+
+      footer a:hover {
+        color: #ffffff;
+        text-decoration: underline; /* 页脚链接悬停效果 */
+      }
+
+      hr {
+        border: 0;
+        border-top: 1px solid #333;
+        margin: 3rem 0;
+      }
+
+      /* 代码块容器 */
+      pre {
+        background-color: #1a1a1a !important; /* 比背景稍浅一点的深色 */
+        padding: 1.5rem;
+        border-radius: 8px;
+        border: 1px solid #2a2a2a;
+        margin: 2rem 0;
+        overflow-x: auto;
+        position: relative;
+        line-height: 1.5;
+      }
+
+      /* 里面的代码文字 */
+      pre code {
+        font-family: "JetBrains Mono", "Fira Code", monospace;
+        font-size: 0.9rem;
+        background: transparent;
+        padding: 0;
+        color: #e0e0e0;
+      }
+
+      /* 行内代码 (Inline Code) */
+      :not(pre) > code {
+        background-color: #2a2a2a;
+        color: #e0e0e0; /* 使用你的强调色 */
+        padding: 0.2rem 0.4rem;
+        border-radius: 4px;
+        font-size: 0.85em;
+        font-family: inherit;
+      }
+
+      /* 滚动条美化 */
+      pre::-webkit-scrollbar {
+        height: 4px;
+      }
+      pre::-webkit-scrollbar-thumb {
+        background: #333;
+        border-radius: 10px;
+      }
+      pre::-webkit-scrollbar-thumb:hover {
+        background: #444;
+      }
+
+      /* (可选) 在右上角显示代码语言 */
+      pre::before {
+        content: attr(data-language);
+        position: absolute;
+        top: 0;
+        right: 1rem;
+        padding: 0.2rem 0.5rem;
+        font-size: 0.7rem;
+        color: #5e5e5e;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+    </style>
+  </head>
+
+  <body>
+    <article>
+      <header>
+        <h1>{title}</h1>
+        <div class="meta">发布于 {date} · 修改于 {edit}</div>
+      </header>
+
+      <main>
+        <slot />
+      </main>
+
+      <hr />
+
+      <footer>
+        <p style="text-align: center; color: #5e5e5e; font-size: 0.8rem">
+          &copy; 2026 <a href="https://github.com/NorthZeroD">NorthZeroD</a>
+        </p>
+      </footer>
+    </article>
+
+    <script>
+      // 使用 HTMLElement 显式指定类型
+      const headers = document.querySelectorAll<HTMLElement>(
+        "h1, h2, h3, h4, h5, h6",
+      );
+
+      headers.forEach((header) => {
+        if (!header.id) return;
+
+        header.style.cursor = "pointer";
+
+        header.addEventListener("click", () => {
+          const url =
+            window.location.origin + window.location.pathname + "#" + header.id;
+
+          navigator.clipboard.writeText(url).then(() => {
+            // 保存原始颜色
+            const originalColor = window.getComputedStyle(header).color;
+
+            // 这里的 header 已经被推断为 HTMLElement，所以 style 存在
+            header.style.transition = "color 0.1s";
+            header.style.color = "#5e5e5e";
+
+            setTimeout(() => {
+              header.style.color = originalColor;
+            }, 300);
+          });
+        });
+      });
+    </script>
+  </body>
+</html>
